@@ -91,3 +91,23 @@ def test_validation_rejects_large_count_drop():
 def test_parser_requires_expected_page_markers():
     with pytest.raises(ScraperError, match="expected H43 Lund"):
         parse_players("<html><title>Other</title><body>SportAdmin Spelare</body></html>")
+
+
+def test_modern_roster_separates_staff_with_inline_heading():
+    html = """
+    <title>H43 Lund - Herrar A</title>
+    <body>SportAdmin Truppen<h2>Spelare</h2>
+    <ul class="sa-team__list">
+      <li><details class="sa-team__member">
+        <summary><span class="sa-team__member-name">Player Example</span></summary>
+        <dl><dt>Nummer</dt><dd>#31</dd><dt>Ålder</dt><dd>25 år</dd></dl>
+      </details></li>
+      <li class="sa-team__list-header">Ledare</li>
+      <li><details class="sa-team__member">
+        <summary><span class="sa-team__member-name">Coach Example</span></summary>
+      </details></li>
+    </ul></body>
+    """
+    players, coaches = parse_squad(html)
+    assert [(p.name, p.number, p.age) for p in players] == [("Player Example", "31", 25)]
+    assert [c.name for c in coaches] == ["Coach Example"]

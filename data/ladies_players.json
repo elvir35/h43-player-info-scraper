@@ -12,7 +12,7 @@
       "number": "-",
       "position": null,
       "age": 20,
-      "image_url": "https://publicpages.sportadmin.se/api/file/squad/9801/5748016?a=491&g=GuvS1U02",
+      "image_url": "https://cdn.sportadmin.se/0/img/buddy.png",
       "profile_url": null
     },
     {
@@ -20,7 +20,7 @@
       "number": "-",
       "position": null,
       "age": 23,
-      "image_url": "https://publicpages.sportadmin.se/api/file/squad/9801/5662047?a=491&g=GuvS1U02",
+      "image_url": "https://cdn.sportadmin.se/0/img/buddy.png",
       "profile_url": null
     },
     {
@@ -28,7 +28,7 @@
       "number": "-",
       "position": null,
       "age": 22,
-      "image_url": "https://publicpages.sportadmin.se/api/file/squad/9801/5694312?a=491&g=GuvS1U02",
+      "image_url": "https://cdn.sportadmin.se/0/img/buddy.png",
       "profile_url": null
     },
     {
@@ -36,7 +36,7 @@
       "number": "-",
       "position": null,
       "age": 23,
-      "image_url": "https://publicpages.sportadmin.se/api/file/squad/9801/2191544?a=491&g=GuvS1U02",
+      "image_url": "https://cdn.sportadmin.se/0/img/buddy.png",
       "profile_url": null
     },
     {
@@ -44,7 +44,7 @@
       "number": "-",
       "position": null,
       "age": 24,
-      "image_url": "https://publicpages.sportadmin.se/api/file/squad/9801/2826252?a=491&g=GuvS1U02",
+      "image_url": "https://cdn.sportadmin.se/0/img/buddy.png",
       "profile_url": null
     },
     {
@@ -52,7 +52,7 @@
       "number": "-",
       "position": null,
       "age": 26,
-      "image_url": "https://publicpages.sportadmin.se/api/file/squad/9801/3279105?a=491&g=GuvS1U02",
+      "image_url": "https://cdn.sportadmin.se/0/img/buddy.png",
       "profile_url": null
     },
     {
@@ -60,7 +60,7 @@
       "number": "-",
       "position": null,
       "age": 20,
-      "image_url": "https://publicpages.sportadmin.se/api/file/squad/9801/5712903?a=491&g=GuvS1U02",
+      "image_url": "https://cdn.sportadmin.se/0/img/buddy.png",
       "profile_url": null
     },
     {
@@ -68,7 +68,7 @@
       "number": "-",
       "position": null,
       "age": 19,
-      "image_url": "https://publicpages.sportadmin.se/api/file/squad/9801/1323460?a=491&g=GuvS1U02",
+      "image_url": "https://cdn.sportadmin.se/0/img/buddy.png",
       "profile_url": null
     },
     {
@@ -76,7 +76,7 @@
       "number": "-",
       "position": null,
       "age": 19,
-      "image_url": "https://publicpages.sportadmin.se/api/file/squad/9801/5826599?a=491&g=GuvS1U02",
+      "image_url": "https://cdn.sportadmin.se/0/img/buddy.png",
       "profile_url": null
     },
     {
@@ -84,7 +84,7 @@
       "number": "-",
       "position": null,
       "age": 19,
-      "image_url": "https://publicpages.sportadmin.se/api/file/squad/9801/581168?a=491&g=GuvS1U02",
+      "image_url": "https://cdn.sportadmin.se/0/img/buddy.png",
       "profile_url": null
     },
     {
@@ -92,7 +92,7 @@
       "number": "-",
       "position": null,
       "age": 21,
-      "image_url": "https://publicpages.sportadmin.se/api/file/squad/9801/5748014?a=491&g=GuvS1U02",
+      "image_url": "https://cdn.sportadmin.se/0/img/buddy.png",
       "profile_url": null
     },
     {
@@ -100,7 +100,7 @@
       "number": "-",
       "position": null,
       "age": 18,
-      "image_url": "https://publicpages.sportadmin.se/api/file/squad/9801/5699300?a=491&g=GuvS1U02",
+      "image_url": "https://cdn.sportadmin.se/0/img/buddy.png",
       "profile_url": null
     },
     {
@@ -108,7 +108,7 @@
       "number": "-",
       "position": null,
       "age": 19,
-      "image_url": "https://publicpages.sportadmin.se/api/file/squad/9801/659147?a=491&g=GuvS1U02",
+      "image_url": "https://cdn.sportadmin.se/0/img/buddy.png",
       "profile_url": null
     },
     {
@@ -116,7 +116,7 @@
       "number": "-",
       "position": null,
       "age": 22,
-      "image_url": "https://publicpages.sportadmin.se/api/file/squad/9801/5095717?a=491&g=GuvS1U02",
+      "image_url": "https://cdn.sportadmin.se/0/img/buddy.png",
       "profile_url": null
     },
     {
@@ -124,7 +124,7 @@
       "number": "-",
       "position": null,
       "age": 20,
-      "image_url": "https://publicpages.sportadmin.se/api/file/squad/9801/5712904?a=491&g=GuvS1U02",
+      "image_url": "https://cdn.sportadmin.se/0/img/buddy.png",
       "profile_url": null
     },
     {
@@ -132,7 +132,7 @@
       "number": "-",
       "position": null,
       "age": 22,
-      "image_url": "https://publicpages.sportadmin.se/api/file/squad/9801/4459590?a=491&g=GuvS1U02",
+      "image_url": "https://cdn.sportadmin.se/0/img/buddy.png",
       "profile_url": null
     }
   ],
@@ -141,21 +141,21 @@
       "name": "Patric Sandblom",
       "role": null,
       "age": 61,
-      "image_url": "https://publicpages.sportadmin.se/api/file/squad/9801/5015041?a=491&g=GuvS1U02",
+      "image_url": "https://cdn.sportadmin.se/0/img/buddy.png",
       "profile_url": null
     },
     {
       "name": "Timo Suthhof",
       "role": null,
       "age": 21,
-      "image_url": "https://publicpages.sportadmin.se/api/file/squad/9801/5199140?a=491&g=GuvS1U02",
+      "image_url": "https://cdn.sportadmin.se/0/img/buddy.png",
       "profile_url": null
     },
     {
       "name": "Tobias Jarl",
       "role": null,
       "age": 51,
-      "image_url": "https://publicpages.sportadmin.se/api/file/squad/9801/5748008?a=491&g=GuvS1U02",
+      "image_url": "https://cdn.sportadmin.se/0/img/buddy.png",
       "profile_url": null
     }
   ]

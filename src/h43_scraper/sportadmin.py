@@ -206,7 +206,11 @@ def parse_squad(
 
 
 def _parse_players_from_soup(soup: BeautifulSoup, source_url: str) -> list[Player]:
-    players: list[Player] = []
+    players = [
+        Player(name, _normalize_number(fields.get("Nummer", "")) or "-",
+               fields.get("Position"), _parse_age(fields.get("Ålder", "")), photo, None)
+        for name, fields, photo in _modern_members(soup, source_url, {"Spelare"})
+    ]
     for row in soup.select("div.userRow[onclick]"):
         detail_id = _detail_id_from_onclick(row.get("onclick", ""))
         if not detail_id or not detail_id.endswith(SPORTADMIN_SUFFIX_PLAYERS):
@@ -245,7 +249,12 @@ def _parse_players_from_soup(soup: BeautifulSoup, source_url: str) -> list[Playe
 
 
 def _parse_coaches_from_soup(soup: BeautifulSoup, source_url: str) -> list[Coach]:
-    coaches: list[Coach] = []
+    coaches = [
+        Coach(name, fields.get("Roll"), _parse_age(fields.get("Ålder", "")), photo, None)
+        for name, fields, photo in _modern_members(
+            soup, source_url, {"Ledare", "Tränarstab", "Tr�narstab"}
+        )
+    ]
     for row in soup.select("div.userRow[onclick]"):
         detail_id = _detail_id_from_onclick(row.get("onclick", ""))
         if not detail_id or not detail_id.endswith(SPORTADMIN_SUFFIX_COACHES):
@@ -279,6 +288,28 @@ def _parse_coaches_from_soup(soup: BeautifulSoup, source_url: str) -> list[Coach
     if len(coaches) < MIN_COACHES:
         raise ScraperError("No public coach/leader entries were found on the SportAdmin page")
     return coaches
+
+
+def _modern_members(soup: BeautifulSoup, source_url: str, headings: set[str]):
+    for member in soup.select("details.sa-team__member"):
+        item = member.find_parent("li")
+        header = item.find_previous_sibling("li", class_="sa-team__list-header") if item else None
+        section = header.get_text(strip=True) if header else "Spelare"
+        if section not in headings:
+            continue
+        name_tag = member.select_one("summary .sa-team__member-name")
+        name = _clean_text(name_tag.get_text(" ", strip=True)) if name_tag else ""
+        if not name:
+            raise ScraperError("Found a public roster card without a name")
+        fields = {}
+        for label in member.select("dl dt"):
+            value = label.find_next_sibling()
+            if value and value.name == "dd":
+                key = label.get_text(strip=True).replace("\ufffdlder", "Ålder")
+                fields[key] = value.get_text(" ", strip=True)
+        photo = _best_image_url(member.select_one(".sa-team__member-detail-body") or member,
+                                member.select_one("summary") or member, source_url)
+        yield name, fields, photo
 
 
 def build_document(
