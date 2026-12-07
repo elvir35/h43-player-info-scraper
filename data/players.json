@@ -44,7 +44,7 @@
       "number": "20",
       "position": "M9",
       "age": 29,
-      "image_url": "https://cdn.sportadmin.se/0/img/buddy.png",
+      "image_url": "https://res.cloudinary.com/profixio/image/fetch/f_auto,q_auto,g_auto,c_fill,h_320,w_320/https://storage.googleapis.com/com_profixio_assets/avatars/persons/665188/0sVg6oVQRj0p2e89bjtbsQMKShJGTbVHzLsFBs2s.jpg",
       "profile_url": null
     },
     {
@@ -173,21 +173,21 @@
       "name": "Jakob Söderberg",
       "role": "M6",
       "age": 25,
-      "image_url": "https://cdn.sportadmin.se/0/img/buddy.png",
+      "image_url": "https://res.cloudinary.com/profixio/image/fetch/f_auto,q_auto,g_auto,c_fill,h_320,w_320/https://storage.googleapis.com/com_profixio_assets/avatars/persons/673481/Nhqo2C9OQWEbZy3X1347BDuc7x53R35yAQf0xRTR.jpg",
       "profile_url": null
     },
     {
       "name": "Patrik Åsvärd",
       "role": null,
       "age": 60,
-      "image_url": "https://cdn.sportadmin.se/0/img/buddy.png",
+      "image_url": "https://res.cloudinary.com/profixio/image/fetch/f_auto,q_auto,g_auto,c_fill,h_320,w_320/https://storage.googleapis.com/com_profixio_assets/avatars/persons/678166/LTf1t2AXaOqmYSNZwDF0rOGcS846lziECVPcqA8G.jpg",
       "profile_url": null
     },
     {
       "name": "Per-Albin Borhammar",
       "role": null,
       "age": 37,
-      "image_url": "https://cdn.sportadmin.se/0/img/buddy.png",
+      "image_url": "https://res.cloudinary.com/profixio/image/fetch/f_auto,q_auto,g_auto,c_fill,h_320,w_320/https://storage.googleapis.com/com_profixio_assets/avatars/persons/677067/0qcm2i7ybORnvsZuavmG47h1l9Q0MbwrwjOsniMb.jpg",
       "profile_url": null
     }
   ]

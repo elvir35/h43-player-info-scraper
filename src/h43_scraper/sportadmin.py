@@ -7,7 +7,7 @@ import re
 import unicodedata
 from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import Any
+from typing import Any, TypeVar
 from urllib.parse import urljoin, urlsplit
 
 import requests
@@ -25,6 +25,7 @@ USER_AGENT = (
 )
 DETAIL_LABELS = {"Nummer", "Position", "Roll", "Ålder", "Moderklubb", "Smeknamn"}
 PROFIXIO_PHOTO_ALT_PREFIX = "Player photo of "
+PROFIXIO_NAME_ALIASES = {"men": {"gustav mölhede": "gustav andreasson mölhede"}}
 LOGGER = logging.getLogger(__name__)
 
 
@@ -407,8 +408,12 @@ def scrape_to_file(
     source_url = source_url or squad.source_url
     html = fetch_html(source_url)
     players, coaches = parse_squad(html, source_url, squad)
-    if squad.profixio_url and any(_needs_player_photo(player) for player in players):
-        players = _fill_player_photos(players, squad.profixio_url)
+    if squad.profixio_url and any(_needs_photo(person) for person in [*players, *coaches]):
+        soup = _fetch_profixio_roster(squad.profixio_url)
+        if soup is not None:
+            players = _fill_roster_photos(players, soup, squad.profixio_url, "playercard",
+                                          PROFIXIO_NAME_ALIASES.get(squad.key))
+            coaches = _fill_roster_photos(coaches, soup, squad.profixio_url, "leadercard")
     document = build_document(players, coaches, squad)
     previous = _read_json_if_exists(output_path)
     validate_document(document, previous, squad)
@@ -420,24 +425,35 @@ def scrape_to_file(
     return document
 
 
-def _needs_player_photo(player: Player) -> bool:
-    return not player.image_url or urlsplit(player.image_url).path.endswith("/buddy.png")
+def _needs_photo(person: Player | Coach) -> bool:
+    return not person.image_url or urlsplit(person.image_url).path.endswith("/buddy.png")
 
 
 def _photo_name_key(name: str) -> str:
     return _identity_text(unicodedata.normalize("NFC", name))
 
 
-def _fill_player_photos(players: list[Player], profixio_url: str) -> list[Player]:
+def _fetch_profixio_roster(profixio_url: str) -> BeautifulSoup | None:
     try:
         # Profixio rejects the SportAdmin-specific user agent.
         html = fetch_html(profixio_url, user_agent=None)
     except (requests.RequestException, ScraperError) as error:
-        LOGGER.warning("Could not fetch Profixio player photos from %s: %s", profixio_url, error)
-        return players
+        LOGGER.warning("Could not fetch Profixio roster photos from %s: %s", profixio_url, error)
+        return None
+    return BeautifulSoup(html, "html.parser")
 
-    soup = BeautifulSoup(html, "html.parser")
-    selector = f'div[wire\\:key^="playercard"] img[src][alt^="{PROFIXIO_PHOTO_ALT_PREFIX}"]'
+
+RosterMember = TypeVar("RosterMember", Player, Coach)
+
+
+def _fill_roster_photos(
+    people: list[RosterMember],
+    soup: BeautifulSoup,
+    profixio_url: str,
+    card_prefix: str,
+    aliases: dict[str, str] | None = None,
+) -> list[RosterMember]:
+    selector = f'div[wire\\:key^="{card_prefix}"] img[src][alt^="{PROFIXIO_PHOTO_ALT_PREFIX}"]'
     photos_by_name: dict[str, set[str]] = {}
     for image in soup.select(selector):
         name = _photo_name_key(image["alt"].removeprefix(PROFIXIO_PHOTO_ALT_PREFIX))
@@ -447,13 +463,15 @@ def _fill_player_photos(players: list[Player], profixio_url: str) -> list[Player
             if urlsplit(photo_url).scheme in {"http", "https"}:
                 photos_by_name.setdefault(name, set()).add(photo_url)
 
-    updated_players = []
-    for player in players:
-        photos = photos_by_name.get(_photo_name_key(player.name))
-        if _needs_player_photo(player) and photos and len(photos) == 1:
-            player = replace(player, image_url=next(iter(photos)))
-        updated_players.append(player)
-    return updated_players
+    aliases = aliases or {}
+    updated_people = []
+    for person in people:
+        name = _photo_name_key(person.name)
+        photos = photos_by_name.get(aliases.get(name, name))
+        if _needs_photo(person) and photos and len(photos) == 1:
+            person = replace(person, image_url=next(iter(photos)))
+        updated_people.append(person)
+    return updated_people
 
 
 def assert_expected_page(soup: BeautifulSoup, squad: SquadConfig = MEN_SQUAD) -> None:

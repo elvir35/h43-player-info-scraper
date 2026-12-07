@@ -149,7 +149,7 @@
       "name": "Patric Sandblom",
       "role": null,
       "age": 61,
-      "image_url": "https://cdn.sportadmin.se/0/img/buddy.png",
+      "image_url": "https://res.cloudinary.com/profixio/image/fetch/f_auto,q_auto,g_auto,c_fill,h_320,w_320/https://storage.googleapis.com/com_profixio_assets/avatars/persons/621752/hUHvyjp00EecGkLZXd4SDPiWQAcWyLmCIuWzrnig.jpg",
       "profile_url": null
     },
     {
