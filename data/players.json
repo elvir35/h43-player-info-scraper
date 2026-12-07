@@ -106,7 +106,7 @@
     {
       "name": "Adam Wennerholm",
       "number": "37",
-      "position": null,
+      "position": "H6",
       "age": 26,
       "image_url": "https://res.cloudinary.com/profixio/image/fetch/f_auto,q_auto,g_auto,c_fill,h_320,w_320/https://storage.googleapis.com/com_profixio_assets/avatars/persons/466250/qi3Sras3ZQlOwJZJvi4shlGpquSaXiVguxS6wttm.jpg",
       "profile_url": null
@@ -114,7 +114,7 @@
     {
       "name": "Alvin Persson",
       "number": "-",
-      "position": null,
+      "position": "M6",
       "age": 19,
       "image_url": "https://res.cloudinary.com/profixio/image/fetch/f_auto,q_auto,g_auto,c_fill,h_320,w_320/https://storage.googleapis.com/com_profixio_assets/avatars/persons/349582/4dcXY6X2vF1peyS50Azi7KRW7A0AE1E72CL90UKz.jpg",
       "profile_url": null
@@ -122,7 +122,7 @@
     {
       "name": "Arvid Wendt",
       "number": "-",
-      "position": null,
+      "position": "V9",
       "age": 18,
       "image_url": "https://res.cloudinary.com/profixio/image/fetch/f_auto,q_auto,g_auto,c_fill,h_320,w_320/https://storage.googleapis.com/com_profixio_assets/avatars/persons/674533/kbryd5J04eFU6TVYoVRRAAS4SSeNfh6BbWsvVrHL.jpg",
       "profile_url": null
@@ -130,7 +130,7 @@
     {
       "name": "Elton Janhall",
       "number": "-",
-      "position": null,
+      "position": "V9",
       "age": 19,
       "image_url": "https://res.cloudinary.com/profixio/image/fetch/f_auto,q_auto,g_auto,c_fill,h_320,w_320/https://storage.googleapis.com/com_profixio_assets/avatars/persons/680150/4Wtcms4I9nw3xhizu7UZjr69gTvrlqRqLTdWuDsf.jpg",
       "profile_url": null
@@ -138,7 +138,7 @@
     {
       "name": "Emil Arthursson",
       "number": "-",
-      "position": null,
+      "position": "MV",
       "age": 26,
       "image_url": "https://res.cloudinary.com/profixio/image/fetch/f_auto,q_auto,g_auto,c_fill,h_320,w_320/https://storage.googleapis.com/com_profixio_assets/avatars/persons/442546/Jdwiy4hicezewEmGo1NoU7ky9Dazjh1dW5UH28mS.jpg",
       "profile_url": null
@@ -146,7 +146,7 @@
     {
       "name": "Isak Sassersson",
       "number": "-",
-      "position": null,
+      "position": "H9",
       "age": 19,
       "image_url": "https://res.cloudinary.com/profixio/image/fetch/f_auto,q_auto,g_auto,c_fill,h_320,w_320/https://storage.googleapis.com/com_profixio_assets/avatars/persons/605406/sV8Qiy2sQotX1H1a8aKWWguZD0drjKoyhViuXRBT.jpg",
       "profile_url": null
@@ -154,7 +154,7 @@
     {
       "name": "Olle Lundin",
       "number": "-",
-      "position": null,
+      "position": "M9",
       "age": 21,
       "image_url": "https://res.cloudinary.com/profixio/image/fetch/f_auto,q_auto,g_auto,c_fill,h_320,w_320/https://storage.googleapis.com/com_profixio_assets/avatars/persons/673692/QVF52CQC3H9nhrojctrTH2vA0yyFSwWUZswysr1L.jpg",
       "profile_url": null
@@ -162,7 +162,7 @@
     {
       "name": "Otto Fischier",
       "number": "-",
-      "position": null,
+      "position": "M6",
       "age": 20,
       "image_url": "https://res.cloudinary.com/profixio/image/fetch/f_auto,q_auto,g_auto,c_fill,h_320,w_320/https://storage.googleapis.com/com_profixio_assets/avatars/persons/249758/Hl3aDWSosuWrf0jfqdnLLNAyXOBUv4ciVVxPiFf6.jpg",
       "profile_url": null

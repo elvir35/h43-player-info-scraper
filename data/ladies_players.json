@@ -10,7 +10,7 @@
     {
       "name": "Alice Pyka",
       "number": "-",
-      "position": null,
+      "position": "M9",
       "age": 20,
       "image_url": "https://res.cloudinary.com/profixio/image/fetch/f_auto,q_auto,g_auto,c_fill,h_320,w_320/https://storage.googleapis.com/com_profixio_assets/avatars/persons/610599/rpbjzlRkmDbjbIEkPVM3VeEMg8QLNqWow5xSOYsT.jpg",
       "profile_url": null
@@ -18,7 +18,7 @@
     {
       "name": "Alva Jönsson",
       "number": "-",
-      "position": null,
+      "position": "MV",
       "age": 23,
       "image_url": "https://res.cloudinary.com/profixio/image/fetch/f_auto,q_auto,g_auto,c_fill,h_320,w_320/https://storage.googleapis.com/com_profixio_assets/avatars/persons/627073/ovjTwLF3DkKXywVfI2CaFGoGSwhmIPNs4JFtinaV.jpg",
       "profile_url": null
@@ -26,7 +26,7 @@
     {
       "name": "Bella Videll",
       "number": "-",
-      "position": null,
+      "position": "MV",
       "age": 22,
       "image_url": "https://res.cloudinary.com/profixio/image/fetch/f_auto,q_auto,g_auto,c_fill,h_320,w_320/https://storage.googleapis.com/com_profixio_assets/avatars/persons/689549/WHXaYtmGMWA0obv8WOmnPIYcqDW07y2vHvydWX5y.jpg",
       "profile_url": null
@@ -34,7 +34,7 @@
     {
       "name": "Elin Karlsson",
       "number": "-",
-      "position": null,
+      "position": "V9",
       "age": 23,
       "image_url": "https://res.cloudinary.com/profixio/image/fetch/f_auto,q_auto,g_auto,c_fill,h_320,w_320/https://storage.googleapis.com/com_profixio_assets/avatars/persons/637319/iepMWTQh8wKgZbw54igAiMfBjGiZ1Mlnbg90Dziq.jpg",
       "profile_url": null
@@ -50,7 +50,7 @@
     {
       "name": "Ellinor Leijon",
       "number": "-",
-      "position": null,
+      "position": "M6",
       "age": 24,
       "image_url": "https://res.cloudinary.com/profixio/image/fetch/f_auto,q_auto,g_auto,c_fill,h_320,w_320/https://storage.googleapis.com/com_profixio_assets/avatars/persons/626347/3qOAQRKPnXVaQzC579e9Sm5wjlS5yzSbSTZQVeCD.jpg",
       "profile_url": null
@@ -58,7 +58,7 @@
     {
       "name": "Florencia Pérez Skogsborg",
       "number": "-",
-      "position": null,
+      "position": "M9",
       "age": 27,
       "image_url": "https://res.cloudinary.com/profixio/image/fetch/f_auto,q_auto,g_auto,c_fill,h_320,w_320/https://storage.googleapis.com/com_profixio_assets/avatars/persons/612448/ib7fiQfHV7529EfOa7NAwSL5Q2Q93yeCsxrU3I7g.jpg",
       "profile_url": null
@@ -66,7 +66,7 @@
     {
       "name": "Freya Hall",
       "number": "-",
-      "position": null,
+      "position": "M9",
       "age": 20,
       "image_url": "https://res.cloudinary.com/profixio/image/fetch/f_auto,q_auto,g_auto,c_fill,h_320,w_320/https://storage.googleapis.com/com_profixio_assets/avatars/persons/759539/QnaFfCPmnFwJcfFtC9UXvTQ7Vo6Bk6rckQToc5kb.jpg",
       "profile_url": null
@@ -74,7 +74,7 @@
     {
       "name": "Frida Persson",
       "number": "-",
-      "position": null,
+      "position": "V6",
       "age": 19,
       "image_url": "https://res.cloudinary.com/profixio/image/fetch/f_auto,q_auto,g_auto,c_fill,h_320,w_320/https://storage.googleapis.com/com_profixio_assets/avatars/persons/674375/pTr7ACe3dMOmd1i9ejAbvNeBVZf11Ct2pnP6m2lT.jpg",
       "profile_url": null
@@ -90,7 +90,7 @@
     {
       "name": "Hanna Ohlsson",
       "number": "-",
-      "position": null,
+      "position": "H6",
       "age": 19,
       "image_url": "https://cdn.sportadmin.se/0/img/buddy.png",
       "profile_url": null
@@ -98,7 +98,7 @@
     {
       "name": "Liv Lagerström",
       "number": "-",
-      "position": null,
+      "position": "M9",
       "age": 21,
       "image_url": "https://res.cloudinary.com/profixio/image/fetch/f_auto,q_auto,g_auto,c_fill,h_320,w_320/https://storage.googleapis.com/com_profixio_assets/avatars/persons/614396/KnRFTFIrDs6lFDqC6tpCBD8GK3NyABuqNjS6S7HA.jpg",
       "profile_url": null
@@ -106,7 +106,7 @@
     {
       "name": "Maja Hivert",
       "number": "-",
-      "position": null,
+      "position": "MV",
       "age": 18,
       "image_url": "https://res.cloudinary.com/profixio/image/fetch/f_auto,q_auto,g_auto,c_fill,h_320,w_320/https://storage.googleapis.com/com_profixio_assets/avatars/persons/680137/GOaejL0UXyVFxBuRkrSrJY3HzM9IM7siYf2nuBhx.jpg",
       "profile_url": null
@@ -114,7 +114,7 @@
     {
       "name": "Matilda Andersson",
       "number": "-",
-      "position": null,
+      "position": "MV",
       "age": 19,
       "image_url": "https://res.cloudinary.com/profixio/image/fetch/f_auto,q_auto,g_auto,c_fill,h_320,w_320/https://storage.googleapis.com/com_profixio_assets/avatars/persons/673983/vV1dEkoIABArCpOPpTvIRT41TfCMIH4VFix5M6O7.jpg",
       "profile_url": null
@@ -122,7 +122,7 @@
     {
       "name": "Nelly Hammarberg",
       "number": "-",
-      "position": null,
+      "position": "V6",
       "age": 22,
       "image_url": "https://res.cloudinary.com/profixio/image/fetch/f_auto,q_auto,g_auto,c_fill,h_320,w_320/https://storage.googleapis.com/com_profixio_assets/avatars/persons/621930/7g9KT0mfeX0AsLGCE19L93IlWzKAi2aWIiX4ipOI.jpg",
       "profile_url": null
@@ -130,7 +130,7 @@
     {
       "name": "Selma Heinonen - Persson",
       "number": "-",
-      "position": null,
+      "position": "V9",
       "age": 20,
       "image_url": "https://res.cloudinary.com/profixio/image/fetch/f_auto,q_auto,g_auto,c_fill,h_320,w_320/https://storage.googleapis.com/com_profixio_assets/avatars/persons/759279/ZSFjRzy68BqlemB1QwV6wO548B9f32n4VaOSG2IS.jpg",
       "profile_url": null
@@ -138,7 +138,7 @@
     {
       "name": "Sofie Bogren",
       "number": "-",
-      "position": null,
+      "position": "M9",
       "age": 22,
       "image_url": "https://res.cloudinary.com/profixio/image/fetch/f_auto,q_auto,g_auto,c_fill,h_320,w_320/https://storage.googleapis.com/com_profixio_assets/avatars/persons/687689/5fjHfMeqBhaWKT3fnOYGIaTOl4RREhgIaeDMgwfN.jpg",
       "profile_url": null

@@ -25,12 +25,14 @@ USER_AGENT = (
 )
 DETAIL_LABELS = {"Nummer", "Position", "Roll", "Ålder", "Moderklubb", "Smeknamn"}
 PROFIXIO_PHOTO_ALT_PREFIX = "Player photo of "
+PROFIXIO_POSITION_CODES = {"MV", "V6", "V9", "M6", "M9", "H6", "H9"}
 PROFIXIO_NAME_ALIASES = {
     "men": {"gustav mölhede": "gustav andreasson mölhede"},
     "ladies": {
         "alice pyka": "alice albertsson pyka",
         "ellinor leijon": "ellinor lejon",
         "florencia pérez skogsborg": "florencia perez skogsborg",
+        "hanna ohlsson": "hanna olsson",
         "selma heinonen - persson": "selma heinonen-persson",
     },
 }
@@ -416,11 +418,15 @@ def scrape_to_file(
     source_url = source_url or squad.source_url
     html = fetch_html(source_url)
     players, coaches = parse_squad(html, source_url, squad)
-    if squad.profixio_url and any(_needs_photo(person) for person in [*players, *coaches]):
+    needs_profixio = any(_needs_position(player) for player in players) or any(
+        _needs_photo(person) for person in [*players, *coaches]
+    )
+    if squad.profixio_url and needs_profixio:
         soup = _fetch_profixio_roster(squad.profixio_url)
         if soup is not None:
-            players = _fill_roster_photos(players, soup, squad.profixio_url, "playercard",
-                                          PROFIXIO_NAME_ALIASES.get(squad.key))
+            aliases = PROFIXIO_NAME_ALIASES.get(squad.key, {})
+            players = _fill_roster_photos(players, soup, squad.profixio_url, "playercard", aliases)
+            players = _fill_player_positions(players, soup, aliases)
             coaches = _fill_roster_photos(coaches, soup, squad.profixio_url, "leadercard")
     document = build_document(players, coaches, squad)
     previous = _read_json_if_exists(output_path)
@@ -437,7 +443,11 @@ def _needs_photo(person: Player | Coach) -> bool:
     return not person.image_url or urlsplit(person.image_url).path.endswith("/buddy.png")
 
 
-def _photo_name_key(name: str) -> str:
+def _needs_position(player: Player) -> bool:
+    return not _clean_text(player.position or "").strip("-–— ")
+
+
+def _profixio_name_key(name: str) -> str:
     return _identity_text(unicodedata.normalize("NFC", name))
 
 
@@ -446,7 +456,7 @@ def _fetch_profixio_roster(profixio_url: str) -> BeautifulSoup | None:
         # Profixio rejects the SportAdmin-specific user agent.
         html = fetch_html(profixio_url, user_agent=None)
     except (requests.RequestException, ScraperError) as error:
-        LOGGER.warning("Could not fetch Profixio roster photos from %s: %s", profixio_url, error)
+        LOGGER.warning("Could not fetch Profixio roster from %s: %s", profixio_url, error)
         return None
     return BeautifulSoup(html, "html.parser")
 
@@ -464,7 +474,7 @@ def _fill_roster_photos(
     selector = f'div[wire\\:key^="{card_prefix}"] img[src][alt^="{PROFIXIO_PHOTO_ALT_PREFIX}"]'
     photos_by_name: dict[str, set[str]] = {}
     for image in soup.select(selector):
-        name = _photo_name_key(image["alt"].removeprefix(PROFIXIO_PHOTO_ALT_PREFIX))
+        name = _profixio_name_key(image["alt"].removeprefix(PROFIXIO_PHOTO_ALT_PREFIX))
         src = image["src"].strip()
         if name and src:
             photo_url = urljoin(profixio_url, src)
@@ -474,12 +484,41 @@ def _fill_roster_photos(
     aliases = aliases or {}
     updated_people = []
     for person in people:
-        name = _photo_name_key(person.name)
+        name = _profixio_name_key(person.name)
         photos = photos_by_name.get(aliases.get(name, name))
         if _needs_photo(person) and photos and len(photos) == 1:
             person = replace(person, image_url=next(iter(photos)))
         updated_people.append(person)
     return updated_people
+
+
+def _fill_player_positions(
+    players: list[Player], soup: BeautifulSoup, aliases: dict[str, str]
+) -> list[Player]:
+    positions_by_name: dict[str, set[str]] = {}
+    for card in soup.select(r'div[wire\:key^="playercard"]'):
+        photo = card.select_one(f'img[alt^="{PROFIXIO_PHOTO_ALT_PREFIX}"]')
+        if photo:
+            name = photo["alt"].removeprefix(PROFIXIO_PHOTO_ALT_PREFIX)
+        else:
+            name = " ".join(
+                link.get_text(" ", strip=True) for link in card.select('a.truncate[href*="/player/"]')
+            )
+        key = _profixio_name_key(name)
+        if key:
+            codes = PROFIXIO_POSITION_CODES.intersection(
+                span.get_text(strip=True) for span in card.select("span.font-semibold")
+            )
+            positions_by_name.setdefault(key, set()).update(codes)
+
+    updated_players = []
+    for player in players:
+        name = _profixio_name_key(player.name)
+        positions = positions_by_name.get(aliases.get(name, name))
+        if _needs_position(player) and positions and len(positions) == 1:
+            player = replace(player, position=next(iter(positions)))
+        updated_players.append(player)
+    return updated_players
 
 
 def assert_expected_page(soup: BeautifulSoup, squad: SquadConfig = MEN_SQUAD) -> None:
