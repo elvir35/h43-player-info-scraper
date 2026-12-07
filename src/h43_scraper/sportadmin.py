@@ -25,7 +25,15 @@ USER_AGENT = (
 )
 DETAIL_LABELS = {"Nummer", "Position", "Roll", "Ålder", "Moderklubb", "Smeknamn"}
 PROFIXIO_PHOTO_ALT_PREFIX = "Player photo of "
-PROFIXIO_NAME_ALIASES = {"men": {"gustav mölhede": "gustav andreasson mölhede"}}
+PROFIXIO_NAME_ALIASES = {
+    "men": {"gustav mölhede": "gustav andreasson mölhede"},
+    "ladies": {
+        "alice pyka": "alice albertsson pyka",
+        "ellinor leijon": "ellinor lejon",
+        "florencia pérez skogsborg": "florencia perez skogsborg",
+        "selma heinonen - persson": "selma heinonen-persson",
+    },
+}
 LOGGER = logging.getLogger(__name__)
 
 

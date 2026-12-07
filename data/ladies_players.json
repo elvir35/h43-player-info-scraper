@@ -12,7 +12,7 @@
       "number": "-",
       "position": null,
       "age": 20,
-      "image_url": "https://cdn.sportadmin.se/0/img/buddy.png",
+      "image_url": "https://res.cloudinary.com/profixio/image/fetch/f_auto,q_auto,g_auto,c_fill,h_320,w_320/https://storage.googleapis.com/com_profixio_assets/avatars/persons/610599/rpbjzlRkmDbjbIEkPVM3VeEMg8QLNqWow5xSOYsT.jpg",
       "profile_url": null
     },
     {
@@ -52,7 +52,7 @@
       "number": "-",
       "position": null,
       "age": 24,
-      "image_url": "https://cdn.sportadmin.se/0/img/buddy.png",
+      "image_url": "https://res.cloudinary.com/profixio/image/fetch/f_auto,q_auto,g_auto,c_fill,h_320,w_320/https://storage.googleapis.com/com_profixio_assets/avatars/persons/626347/3qOAQRKPnXVaQzC579e9Sm5wjlS5yzSbSTZQVeCD.jpg",
       "profile_url": null
     },
     {
@@ -60,7 +60,7 @@
       "number": "-",
       "position": null,
       "age": 27,
-      "image_url": "https://cdn.sportadmin.se/0/img/buddy.png",
+      "image_url": "https://res.cloudinary.com/profixio/image/fetch/f_auto,q_auto,g_auto,c_fill,h_320,w_320/https://storage.googleapis.com/com_profixio_assets/avatars/persons/612448/ib7fiQfHV7529EfOa7NAwSL5Q2Q93yeCsxrU3I7g.jpg",
       "profile_url": null
     },
     {
@@ -132,7 +132,7 @@
       "number": "-",
       "position": null,
       "age": 20,
-      "image_url": "https://cdn.sportadmin.se/0/img/buddy.png",
+      "image_url": "https://res.cloudinary.com/profixio/image/fetch/f_auto,q_auto,g_auto,c_fill,h_320,w_320/https://storage.googleapis.com/com_profixio_assets/avatars/persons/759279/ZSFjRzy68BqlemB1QwV6wO548B9f32n4VaOSG2IS.jpg",
       "profile_url": null
     },
     {
