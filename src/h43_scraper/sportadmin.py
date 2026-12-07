@@ -2,11 +2,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 import re
-from dataclasses import dataclass
+import unicodedata
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit
 
 import requests
 from bs4 import BeautifulSoup, Tag
@@ -22,6 +24,8 @@ USER_AGENT = (
     "(public SportAdmin page scraper; contact via repository issues)"
 )
 DETAIL_LABELS = {"Nummer", "Position", "Roll", "Ålder", "Moderklubb", "Smeknamn"}
+PROFIXIO_PHOTO_ALT_PREFIX = "Player photo of "
+LOGGER = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -31,6 +35,7 @@ class SquadConfig:
     group_id: str
     source_url: str
     output_path: Path
+    profixio_url: str | None = None
 
 
 MEN_SQUAD = SquadConfig(
@@ -39,6 +44,7 @@ MEN_SQUAD = SquadConfig(
     group_id="125511",
     source_url="https://h43lund.web.sportadmin.se/grupp/?ID=125511",
     output_path=Path("data/players.json"),
+    profixio_url="https://www.profixio.com/app/lx/competition/leagueid28141/teams/1570930?k=1182233&t=players",
 )
 LADIES_SQUAD = SquadConfig(
     key="ladies",
@@ -46,6 +52,7 @@ LADIES_SQUAD = SquadConfig(
     group_id="147067",
     source_url="https://h43lund.web.sportadmin.se/grupp/?ID=147067",
     output_path=Path("data/ladies_players.json"),
+    profixio_url="https://www.profixio.com/app/lx/competition/leagueid28093/teams/1576009?k=1182404&t=players",
 )
 SQUADS = {squad.key: squad for squad in (MEN_SQUAD, LADIES_SQUAD)}
 SOURCE_URL = MEN_SQUAD.source_url
@@ -93,14 +100,15 @@ class Coach:
         }
 
 
-def fetch_html(url: str = SOURCE_URL, timeout: int = 30) -> str:
-    response = requests.get(
-        url,
-        timeout=timeout,
-        headers={"User-Agent": USER_AGENT, "Accept": "text/html,application/xhtml+xml"},
-    )
+def fetch_html(
+    url: str = SOURCE_URL, timeout: int = 30, *, user_agent: str | None = USER_AGENT
+) -> str:
+    headers = {"Accept": "text/html,application/xhtml+xml"}
+    if user_agent:
+        headers["User-Agent"] = user_agent
+    response = requests.get(url, timeout=timeout, headers=headers)
     if not response.ok:
-        raise ScraperError(f"SportAdmin request failed with HTTP {response.status_code}")
+        raise ScraperError(f"Request to {url} failed with HTTP {response.status_code}")
     response.encoding = response.apparent_encoding or response.encoding
     return response.text
 
@@ -399,6 +407,8 @@ def scrape_to_file(
     source_url = source_url or squad.source_url
     html = fetch_html(source_url)
     players, coaches = parse_squad(html, source_url, squad)
+    if squad.profixio_url and any(_needs_player_photo(player) for player in players):
+        players = _fill_player_photos(players, squad.profixio_url)
     document = build_document(players, coaches, squad)
     previous = _read_json_if_exists(output_path)
     validate_document(document, previous, squad)
@@ -408,6 +418,42 @@ def scrape_to_file(
         encoding="utf-8",
     )
     return document
+
+
+def _needs_player_photo(player: Player) -> bool:
+    return not player.image_url or urlsplit(player.image_url).path.endswith("/buddy.png")
+
+
+def _photo_name_key(name: str) -> str:
+    return _identity_text(unicodedata.normalize("NFC", name))
+
+
+def _fill_player_photos(players: list[Player], profixio_url: str) -> list[Player]:
+    try:
+        # Profixio rejects the SportAdmin-specific user agent.
+        html = fetch_html(profixio_url, user_agent=None)
+    except (requests.RequestException, ScraperError) as error:
+        LOGGER.warning("Could not fetch Profixio player photos from %s: %s", profixio_url, error)
+        return players
+
+    soup = BeautifulSoup(html, "html.parser")
+    selector = f'div[wire\\:key^="playercard"] img[src][alt^="{PROFIXIO_PHOTO_ALT_PREFIX}"]'
+    photos_by_name: dict[str, set[str]] = {}
+    for image in soup.select(selector):
+        name = _photo_name_key(image["alt"].removeprefix(PROFIXIO_PHOTO_ALT_PREFIX))
+        src = image["src"].strip()
+        if name and src:
+            photo_url = urljoin(profixio_url, src)
+            if urlsplit(photo_url).scheme in {"http", "https"}:
+                photos_by_name.setdefault(name, set()).add(photo_url)
+
+    updated_players = []
+    for player in players:
+        photos = photos_by_name.get(_photo_name_key(player.name))
+        if _needs_player_photo(player) and photos and len(photos) == 1:
+            player = replace(player, image_url=next(iter(photos)))
+        updated_players.append(player)
+    return updated_players
 
 
 def assert_expected_page(soup: BeautifulSoup, squad: SquadConfig = MEN_SQUAD) -> None:
