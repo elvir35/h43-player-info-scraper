@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import tempfile
 import unicodedata
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -24,6 +25,7 @@ USER_AGENT = (
 )
 DETAIL_LABELS = {"Nummer", "Position", "Roll", "Ålder", "Moderklubb", "Smeknamn"}
 PROFIXIO_PHOTO_ALT_PREFIX = "Player photo of "
+PROFIXIO_CACHE_PATH = Path("data/profixio_roster.json")
 PROFIXIO_POSITION_CODES = {"MV", "V6", "V9", "M6", "M9", "H6", "H9"}
 PROFIXIO_NAME_ALIASES = {
     "men": {"gustav mölhede": "gustav andreasson mölhede"},
@@ -416,15 +418,15 @@ def scrape_to_file(
     source_url = source_url or squad.source_url
     html = fetch_html(source_url)
     players, coaches = parse_squad(html, source_url, squad)
-    needs_profixio = any(_needs_position(player) for player in players) or any(
-        _needs_photo(person) for person in [*players, *coaches]
-    )
-    if squad.profixio_url and needs_profixio:
-        soup = _fetch_profixio_roster(squad.profixio_url)
+    if squad.profixio_url:
+        cache = _read_json_if_exists(PROFIXIO_CACHE_PATH)
+        if cache is None or squad.key not in cache:
+            raise ScraperError(f"Missing {squad.key} data in {PROFIXIO_CACHE_PATH}")
+        defaults = cache[squad.key]
         aliases = PROFIXIO_NAME_ALIASES.get(squad.key, {})
-        players = _fill_roster_photos(players, soup, squad.profixio_url, "playercard", aliases)
-        players = _fill_player_positions(players, soup, aliases)
-        coaches = _fill_roster_photos(coaches, soup, squad.profixio_url, "leadercard")
+        players = _fill_roster_photos(players, defaults["player_photos"], aliases)
+        players = _fill_player_positions(players, defaults["positions"], aliases)
+        coaches = _fill_roster_photos(coaches, defaults["coach_photos"])
     document = build_document(players, coaches, squad)
     previous = _read_json_if_exists(output_path)
     validate_document(document, previous, squad)
@@ -463,13 +465,7 @@ def _fetch_profixio_roster(profixio_url: str) -> BeautifulSoup:
 RosterMember = TypeVar("RosterMember", Player, Coach)
 
 
-def _fill_roster_photos(
-    people: list[RosterMember],
-    soup: BeautifulSoup,
-    profixio_url: str,
-    card_prefix: str,
-    aliases: dict[str, str] | None = None,
-) -> list[RosterMember]:
+def _profixio_photos(soup: BeautifulSoup, profixio_url: str, card_prefix: str) -> dict[str, str]:
     selector = f'div[wire\\:key^="{card_prefix}"] img[src][alt^="{PROFIXIO_PHOTO_ALT_PREFIX}"]'
     photos_by_name: dict[str, set[str]] = {}
     for image in soup.select(selector):
@@ -480,20 +476,26 @@ def _fill_roster_photos(
             if urlsplit(photo_url).scheme in {"http", "https"}:
                 photos_by_name.setdefault(name, set()).add(photo_url)
 
+    return {name: next(iter(urls)) for name, urls in photos_by_name.items() if len(urls) == 1}
+
+
+def _fill_roster_photos(
+    people: list[RosterMember],
+    photos_by_name: dict[str, str],
+    aliases: dict[str, str] | None = None,
+) -> list[RosterMember]:
     aliases = aliases or {}
     updated_people = []
     for person in people:
         name = _profixio_name_key(person.name)
-        photos = photos_by_name.get(aliases.get(name, name))
-        if _needs_photo(person) and photos and len(photos) == 1:
-            person = replace(person, image_url=next(iter(photos)))
+        photo = photos_by_name.get(aliases.get(name, name))
+        if _needs_photo(person) and photo:
+            person = replace(person, image_url=photo)
         updated_people.append(person)
     return updated_people
 
 
-def _fill_player_positions(
-    players: list[Player], soup: BeautifulSoup, aliases: dict[str, str]
-) -> list[Player]:
+def _profixio_positions(soup: BeautifulSoup) -> dict[str, str]:
     positions_by_name: dict[str, set[str]] = {}
     for card in soup.select(r'div[wire\:key^="playercard"]'):
         photo = card.select_one(f'img[alt^="{PROFIXIO_PHOTO_ALT_PREFIX}"]')
@@ -510,14 +512,52 @@ def _fill_player_positions(
             )
             positions_by_name.setdefault(key, set()).update(codes)
 
+    return {name: next(iter(codes)) for name, codes in positions_by_name.items() if len(codes) == 1}
+
+
+def _fill_player_positions(
+    players: list[Player], positions_by_name: dict[str, str], aliases: dict[str, str]
+) -> list[Player]:
     updated_players = []
     for player in players:
         name = _profixio_name_key(player.name)
-        positions = positions_by_name.get(aliases.get(name, name))
-        if _needs_position(player) and positions and len(positions) == 1:
-            player = replace(player, position=next(iter(positions)))
+        position = positions_by_name.get(aliases.get(name, name))
+        if _needs_position(player) and position:
+            player = replace(player, position=position)
         updated_players.append(player)
     return updated_players
+
+
+def _refresh_profixio_cache(squads: list[SquadConfig]) -> None:
+    cache = _read_json_if_exists(PROFIXIO_CACHE_PATH) or {}
+    for squad in squads:
+        url = squad.profixio_url
+        if not url:
+            raise ScraperError(f"No Profixio roster configured for {squad.team_name}")
+        soup = _fetch_profixio_roster(url)
+        player_photos = _profixio_photos(soup, url, "playercard")
+        if not player_photos:
+            raise ScraperError(f"No usable Profixio player photos found for {squad.team_name}")
+        cache[squad.key] = {
+            "player_photos": player_photos,
+            "coach_photos": _profixio_photos(soup, url, "leadercard"),
+            "positions": _profixio_positions(soup),
+        }
+
+    PROFIXIO_CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(
+        mode="w", encoding="utf-8", newline="\n", dir=PROFIXIO_CACHE_PATH.parent, delete=False
+    ) as handle:
+        temporary_path = Path(handle.name)
+    try:
+        temporary_path.write_text(
+            json.dumps(cache, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+            encoding="utf-8",
+            newline="\n",
+        )
+        temporary_path.replace(PROFIXIO_CACHE_PATH)
+    finally:
+        temporary_path.unlink(missing_ok=True)
 
 
 def assert_expected_page(soup: BeautifulSoup, squad: SquadConfig = MEN_SQUAD) -> None:
@@ -656,10 +696,18 @@ def main() -> int:
     parser.add_argument("--source-url", default=None)
     parser.add_argument("--squad", choices=sorted(SQUADS), default="men")
     parser.add_argument("--all", action="store_true", help="Scrape or validate all configured squads.")
-    parser.add_argument("--validate-only", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--validate-only", action="store_true")
+    mode.add_argument("--refresh-profixio", action="store_true", help="Refresh the saved Profixio data.")
     args = parser.parse_args()
 
     selected_squads = list(SQUADS.values()) if args.all else [SQUADS[args.squad]]
+    if args.refresh_profixio:
+        if args.output is not None or args.source_url is not None:
+            parser.error("--refresh-profixio uses the configured Profixio URLs and cache path")
+        _refresh_profixio_cache(selected_squads)
+        print(f"Refreshed {PROFIXIO_CACHE_PATH}")
+        return 0
     if args.output is not None and len(selected_squads) > 1:
         raise ScraperError("--output can only be used with a single --squad")
     if args.source_url is not None and len(selected_squads) > 1:

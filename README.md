@@ -179,7 +179,13 @@ For each coach/leader row:
 
 ## GitHub Actions
 
-`.github/workflows/scrape-players.yml` runs daily at `05:17 UTC` and can also be started manually with `workflow_dispatch`.
+`.github/workflows/scrape-players.yml` runs at `05:17 UTC` on the first day of each month and can also be started manually with `workflow_dispatch`.
+
+The senior roster scrape reads saved Profixio photo links and positions from
+`data/profixio_roster.json`. To refresh them when players or photos change, run
+`python scripts/scrape_players.py --all --refresh-profixio` from the repository root.
+Use `--squad men` or `--squad ladies` to refresh one squad. Then run the roster
+scraper and commit the cache and any updated roster JSON.
 
 The workflow:
 

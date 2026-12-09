@@ -2,7 +2,7 @@ name: Scrape players
 
 on:
   schedule:
-    - cron: "17 5 * * *"
+    - cron: "17 5 1 * *"
   workflow_dispatch:
 
 permissions:
