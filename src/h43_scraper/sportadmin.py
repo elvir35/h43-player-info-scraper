@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import logging
 import re
 import unicodedata
 from dataclasses import dataclass, replace
@@ -36,7 +35,6 @@ PROFIXIO_NAME_ALIASES = {
         "selma heinonen - persson": "selma heinonen-persson",
     },
 }
-LOGGER = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -423,11 +421,10 @@ def scrape_to_file(
     )
     if squad.profixio_url and needs_profixio:
         soup = _fetch_profixio_roster(squad.profixio_url)
-        if soup is not None:
-            aliases = PROFIXIO_NAME_ALIASES.get(squad.key, {})
-            players = _fill_roster_photos(players, soup, squad.profixio_url, "playercard", aliases)
-            players = _fill_player_positions(players, soup, aliases)
-            coaches = _fill_roster_photos(coaches, soup, squad.profixio_url, "leadercard")
+        aliases = PROFIXIO_NAME_ALIASES.get(squad.key, {})
+        players = _fill_roster_photos(players, soup, squad.profixio_url, "playercard", aliases)
+        players = _fill_player_positions(players, soup, aliases)
+        coaches = _fill_roster_photos(coaches, soup, squad.profixio_url, "leadercard")
     document = build_document(players, coaches, squad)
     previous = _read_json_if_exists(output_path)
     validate_document(document, previous, squad)
@@ -451,14 +448,16 @@ def _profixio_name_key(name: str) -> str:
     return _identity_text(unicodedata.normalize("NFC", name))
 
 
-def _fetch_profixio_roster(profixio_url: str) -> BeautifulSoup | None:
+def _fetch_profixio_roster(profixio_url: str) -> BeautifulSoup:
     try:
         # Profixio rejects the SportAdmin-specific user agent.
         html = fetch_html(profixio_url, user_agent=None)
-    except (requests.RequestException, ScraperError) as error:
-        LOGGER.warning("Could not fetch Profixio roster from %s: %s", profixio_url, error)
-        return None
-    return BeautifulSoup(html, "html.parser")
+    except requests.RequestException as error:
+        raise ScraperError(f"Could not fetch Profixio roster from {profixio_url}: {error}") from error
+    soup = BeautifulSoup(html, "html.parser")
+    if not soup.select_one(r'div[wire\:key^="playercard"]'):
+        raise ScraperError(f"No Profixio player cards found at {profixio_url}")
+    return soup
 
 
 RosterMember = TypeVar("RosterMember", Player, Coach)
